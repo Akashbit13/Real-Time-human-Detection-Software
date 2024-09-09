@@ -81,6 +81,7 @@ REGISTRATION_SYSTEM/
 Clone the repository:
 
 git clone https://github.com/Akashbit13/Real-Time-human-Detection-Software.git
+
 cd registration
 
 
@@ -90,13 +91,18 @@ Ensure you have Python and Django installed. You can install the necessary packa
 
 pip install -r requirements.txt
 
-
 Configure Email: Ensure you have the correct email settings in your settings.py:
+
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
 EMAIL_HOST = 'smtp.gmail.com'
+
 EMAIL_PORT = 587
+
 EMAIL_USE_TLS = True # Ensure TLS is disabled if using SSL
+
 EMAIL_HOST_USER = 'your_email@gmail.com'
+
 EMAIL_HOST_PASSWORD = 'your_app_password'
 
 -------------------------------
