@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Title of the webpage, which appears on the browser tab -->
+    <title>Login Page</title>
+    
+    <!-- Preconnect to fonts.gstatic.com to improve performance -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    
+    <!-- Link to Font Awesome library for using icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <!-- Link to Google Fonts to include the Poppins font family with specific weights -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+    <style media="screen">
+        /* Apply a consistent box-sizing model and remove default padding and margin */
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        /* Style the body element */
+        body {
+            /* Set a background image */
+            background-image: url('https://img.freepik.com/free-photo/fading-blue-background_53876-88684.jpg?size=626&ext=jpg&ga=GA1.1.2008272138.1725494400&semt=ais_hybrid');
+            background-size: cover; /* Ensure the background image covers the entire viewport */
+            background-position: center; /* Center the background image */
+            background-repeat: no-repeat; /* Prevent the image from repeating */
+            height: 100vh; /* Full viewport height */
+            display: flex; /* Use Flexbox to center content */
+            align-items: center; /* Vertically center content */
+            justify-content: center; /* Horizontally center content */
+        }
+
+        /* Style the form element */
+        form {
+            height: 520px; /* Height of the form */
+            width: 400px; /* Width of the form */
+            background-color: rgba(255,255,255,0.13); /* Semi-transparent white background */
+            border-radius: 10px; /* Rounded corners for the form */
+            backdrop-filter: blur(10px); /* Blur effect for the background behind the form */
+            border: 2px solid rgba(255,255,255,0.1); /* Light border for the form */
+            box-shadow: 0 0 40px rgba(8,7,16,0.6); /* Shadow for a floating effect */
+            padding: 50px 35px; /* Padding inside the form */
+            animation: zoomIn 1s forwards; /* Animation for form appearance */
+        }
+
+        /* Keyframes for the zoom-in animation */
+        @keyframes zoomIn {
+            0% {
+                transform: scale(0.7); /* Start with a smaller scale */
+                opacity: 0; /* Start with invisible */
+            }
+            100% {
+                transform: scale(1); /* End with normal scale */
+                opacity: 1; /* End with fully visible */
+            }
+        }
+
+        /* Apply styles to all elements inside the form */
+        form * {
+            font-family: 'Poppins', sans-serif; /* Use the Poppins font */
+            color: #ffffff; /* White text color */
+            letter-spacing: 0.5px; /* Slight spacing between letters */
+            outline: none; /* Remove default outline */
+            border: none; /* Remove default border */
+        }
+
+        /* Style the heading inside the form */
+        form h3 {
+            font-size: 32px; /* Font size of the heading */
+            font-weight: 500; /* Font weight */
+            line-height: 42px; /* Line height */
+            text-align: center; /* Center-align text */
+        }
+
+        /* Style labels */
+        label {
+            display: block; /* Make labels block-level elements */
+            margin-top: 30px; /* Space above the label */
+            font-size: 16px; /* Font size of the label */
+            font-weight: 500; /* Font weight */
+        }
+
+        /* Container for the input field and eye icon */
+        .input-container {
+            position: relative; /* Position relative to allow positioning of child elements */
+        }
+
+        /* Style input fields */
+        input {
+            display: block; /* Make input fields block-level elements */
+            height: 50px; /* Height of the input fields */
+            width: 100%; /* Full width */
+            background-color: rgba(255,255,255,0.07); /* Semi-transparent background */
+            border-radius: 3px; /* Slightly rounded corners */
+            padding: 0 40px 0 10px; /* Padding to make space for the eye icon */
+            margin-top: 8px; /* Space above the input fields */
+            font-size: 14px; /* Font size */
+            font-weight: 300; /* Font weight */
+        }
+
+        /* Style for placeholder text in input fields */
+        ::placeholder {
+            color: #e5e5e5; /* Light gray color for placeholder text */
+        }
+
+        /* Style for the eye icon */
+        .eye-icon {
+            position: absolute; /* Absolute positioning for placement */
+            right: 10px; /* Position it 10px from the right edge */
+            top: 50%; /* Vertically center it */
+            transform: translateY(-50%); /* Adjust to center the icon vertically */
+            color: #e5e5e5; /* Light gray color for the icon */
+            cursor: pointer; /* Change cursor to pointer on hover */
+        }
+
+        /* Style the submit button */
+        button {
+            margin-top: 50px; /* Space above the button */
+            width: 100%; /* Full width */
+            background-color: #ffffff; /* White background color */
+            color: #080710; /* Dark text color */
+            padding: 15px 0; /* Padding inside the button */
+            font-size: 18px; /* Font size */
+            font-weight: 600; /* Font weight */
+            border-radius: 5px; /* Slightly rounded corners */
+            cursor: pointer; /* Pointer cursor on hover */
+        }
+
+        /* Style links */
+        a {
+            color: #e5e5e5; /* Light gray text color */
+            display: block; /* Make links block-level elements */
+            text-align: center; /* Center-align text */
+            margin-top: 15px; /* Space above the link */
+            text-decoration: none; /* Remove underline */
+        }
+
+        /* Style links on hover */
+        a:hover {
+            color: #f09819; /* Change color on hover */
+        }
+    </style>
+</head>
+<body>
+    <!-- Main form for login -->
+    <form method="post">
+        <!-- Form heading -->
+        <h3>Login Here</h3>
+        <!-- CSRF token for security (Django-specific) -->
+        {% csrf_token %}
+
+        <!-- Label and input for username -->
+        <label for="username">Username</label>
+        <input type="text" placeholder="Enter Username" id="username" name="username">
+
+        <!-- Label and input for password -->
+        <label for="password">Password</label>
+        <div class="input-container">
+            <input type="password" placeholder="Password" id="password" name="pass">
+            <!-- Eye icon for toggling password visibility -->
+            <i class="fas fa-eye eye-icon" id="togglePassword"></i>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit">Log In</button>
+
+        <!-- Link to the signup page -->
+        <a href="{% url 'signup' %}">Create an account</a>
+    </form>
+
+    <script>
+        // Add event listener to the eye icon for toggling password visibility
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            // Get the password input field and the eye icon
+            const passwordField = document.getElementById('password');
+            const eyeIcon = this;
+
+            // Check the current type of the password field
+            if (passwordField.type === 'password') {
+                // Change the type to text to show the password
+                passwordField.type = 'text';
+                // Change the eye icon to 'eye-slash'
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                // Change the type back to password to hide the password
+                passwordField.type = 'password';
+                // Change the eye icon back to 'eye'
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+    </script>
+</body>
+</html>

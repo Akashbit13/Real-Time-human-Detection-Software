@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- The <title> element sets the title of the webpage, which appears in the browser tab. -->
+    <title>Signup Page</title>
+
+    <!-- The <link> element is used to connect to external resources. -->
+    <!-- Preconnect to fonts.gstatic.com to optimize performance by establishing early connections. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+
+    <!-- Link to Font Awesome for using icon fonts (e.g., social media icons). -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- Link to Google Fonts to include the Poppins font family with specified weights. -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+    <!-- Internal CSS stylesheet for styling the page -->
+    <style media="screen">
+        /* Reset default padding and margin for all elements and pseudo-elements */
+        *,
+        *:before,
+        *:after {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        /* Style for the body of the page */
+        body {
+            /* Set a background image for the page */
+            background-image: url('https://img.freepik.com/free-photo/fading-blue-background_53876-88684.jpg?size=626&ext=jpg&ga=GA1.1.2008272138.1725494400&semt=ais_hybrid');
+            background-size: cover; /* Ensure the background image covers the entire page */
+            background-position: center; /* Center the background image */
+            background-repeat: no-repeat; /* Prevent repeating the background image */
+            height: 100vh; /* Set height to fill the viewport */
+            display: flex; /* Use Flexbox to center content */
+            align-items: center; /* Vertically center content */
+            justify-content: center; /* Horizontally center content */
+        }
+
+        /* Style for the form element */
+        form {
+            height: 600px; /* Set the height of the form */
+            width: 450px; /* Set the width of the form */
+            background-color: rgba(255,255,255,0.13); /* Semi-transparent white background */
+            border-radius: 10px; /* Rounded corners for the form */
+            backdrop-filter: blur(10px); /* Apply a blur effect to the background behind the form */
+            border: 2px solid rgba(255,255,255,0.1); /* Light border around the form */
+            box-shadow: 0 0 40px rgba(8,7,16,0.6); /* Shadow for a floating effect */
+            padding: 50px 35px; /* Padding inside the form */
+            animation: zoomIn 1s forwards; /* Animation to scale up the form */
+        }
+
+        /* Keyframes for the zoom-in animation */
+        @keyframes zoomIn {
+            0% {
+                transform: scale(0.7); /* Start with a smaller scale */
+                opacity: 0; /* Start invisible */
+            }
+            100% {
+                transform: scale(1); /* End with normal scale */
+                opacity: 1; /* End fully visible */
+            }
+        }
+
+        /* Style for all elements inside the form */
+        form * {
+            font-family: 'Poppins', sans-serif; /* Apply Poppins font family */
+            color: #ffffff; /* Set text color to white */
+            letter-spacing: 0.5px; /* Slightly increase spacing between letters */
+            outline: none; /* Remove default outline for focus */
+            border: none; /* Remove default borders */
+        }
+
+        /* Style for the form heading */
+        form h3 {
+            font-size: 32px; /* Font size of the heading */
+            font-weight: 500; /* Font weight */
+            line-height: 42px; /* Line height for spacing */
+            text-align: center; /* Center-align the heading text */
+        }
+
+        /* Style for labels */
+        label {
+            display: block; /* Make labels block-level elements */
+            margin-top: 30px; /* Space above each label */
+            font-size: 16px; /* Font size of the labels */
+            font-weight: 500; /* Font weight */
+        }
+
+        /* Style for the input container */
+        .input-container {
+            position: relative; /* Position relative to allow positioning of child elements */
+        }
+
+        /* Style for input fields */
+        input {
+            display: block; /* Make input fields block-level elements */
+            height: 40px; /* Height of the input fields */
+            width: 100%; /* Full width of the input fields */
+            background-color: rgba(255,255,255,0.07); /* Slightly transparent background */
+            border-radius: 3px; /* Rounded corners for input fields */
+            padding: 0 10px; /* Padding inside input fields */
+            margin-top: 2px; /* Space above input fields */
+            font-size: 14px; /* Font size of the input text */
+            font-weight: 300; /* Font weight */
+        }
+
+        /* Style for placeholder text in input fields */
+        ::placeholder {
+            color: #e5e5e5; /* Light gray color for placeholder text */
+        }
+
+        /* Style for the eye icon */
+        .eye-icon {
+            position: absolute; /* Absolute positioning for placement */
+            right: 10px; /* Position it 10px from the right edge */
+            top: 50%; /* Vertically center it */
+            transform: translateY(-50%); /* Adjust to center the icon vertically */
+            color: #e5e5e5; /* Light gray color for the icon */
+            cursor: pointer; /* Pointer cursor on hover */
+        }
+
+        /* Style for the submit button */
+        button {
+            margin-top: 14px; /* Space above the button */
+            width: 100%; /* Full width of the button */
+            background-color: #ffffff; /* White background color */
+            color: #080710; /* Dark text color */
+            padding: 15px 0; /* Padding inside the button */
+            font-size: 18px; /* Font size of button text */
+            font-weight: 600; /* Font weight */
+            border-radius: 5px; /* Slightly rounded corners */
+            cursor: pointer; /* Pointer cursor on hover */
+        }
+
+        /* Style for links */
+        a {
+            color: #e5e5e5; /* Light gray text color */
+            display: block; /* Make links block-level elements */
+            text-align: center; /* Center-align text */
+            margin-top: 15px; /* Space above the link */
+            text-decoration: none; /* Remove underline from links */
+        }
+
+        /* Style for links on hover */
+        a:hover {
+            color: #f09819; /* Change color on hover */
+        }
+    </style>
+</head>
+<body>
+    <!-- Signup form -->
+    <form action="" method="post">
+        <!-- CSRF token for security (Django-specific) -->
+        {% csrf_token %}
+
+        <!-- Form heading -->
+        <h3>Signup Here</h3>
+
+        <!-- Label and input for username -->
+        <label for="username">Username</label>
+        <input type="text" placeholder="Username" name="username" id="username">
+
+        <!-- Label and input for email -->
+        <label for="email">Email</label>
+        <input type="email" placeholder="Email or Phone" name="email" id="email">
+
+        <!-- Label and input for password with an eye icon to toggle visibility -->
+        <label for="password1">Password</label>
+        <div class="input-container">
+            <input type="password" placeholder="Password" id="password1" name="password1">
+            <i class="fas fa-eye eye-icon" id="togglePassword1"></i>
+        </div>
+
+        <!-- Label and input for confirming password with an eye icon to toggle visibility -->
+        <label for="password2">Confirm Password</label>
+        <div class="input-container">
+            <input type="password" placeholder="Confirm Password" id="password2" name="password2">
+            <i class="fas fa-eye eye-icon" id="togglePassword2"></i>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit">Signup</button>
+        
+        <!-- Link to login page -->
+        <a href="{% url 'login' %}">I already have an account</a>
+    </form>
+
+    <script>
+        // Function to toggle password visibility
+        function togglePasswordVisibility(toggleButtonId, passwordFieldId) {
+            const passwordField = document.getElementById(passwordFieldId);
+            const toggleButton = document.getElementById(toggleButtonId);
+
+            toggleButton.addEventListener('click', function () {
+                if (passwordField.type === 'password') {
+                    passwordField.type = 'text'; // Show the password
+                    toggleButton.classList.remove('fa-eye'); // Change icon to 'eye-slash'
+                    toggleButton.classList.add('fa-eye-slash');
+                } else {
+                    passwordField.type = 'password'; // Hide the password
+                    toggleButton.classList.remove('fa-eye-slash'); // Change icon to 'eye'
+                    toggleButton.classList.add('fa-eye');
+                }
+            });
+        }
+
+        // Initialize toggle functionality for both password fields
+        togglePasswordVisibility('togglePassword1', 'password1');
+        togglePasswordVisibility('togglePassword2', 'password2');
+    </script>
+</body>
+</html>

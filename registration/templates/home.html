@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Metadata for character encoding and responsive design -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+
+    <!-- Importing TensorFlow.js and the COCO-SSD model (pre-trained for object detection) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+    <!-- Styling for the webpage -->
+    <style>
+        body {
+            display: flex; /* Center the content */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: rgb(10,55,187); /* Background gradient effect */
+            background: radial-gradient(circle, rgba(10,55,187,1) 0%, rgba(12,24,54,1) 73%, rgba(4,6,8,1) 98%);
+            color: white;
+            font-family: Arial, sans-serif; /* Font style */
+        }
+        #video-container {
+            position: relative; /* For layering the video and canvas on top of each other */
+            width: 640px;
+            height: 480px;
+            border: 5px solid white; /* White border around the video feed */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.8); /* Shadow effect for better contrast */
+            border-radius: 10px; /* Rounded corners */
+        }
+        #video, #overlay {
+            position: absolute; /* Both video and overlay are placed in the same container */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        #controls {
+            margin-top: 20px; /* Space between video and control buttons */
+        }
+        button {
+            background-color: #007bff; /* Button color */
+            color: white;
+            border: none;
+            border-radius: 5px; /* Rounded button corners */
+            padding: 10px 20px; /* Button padding */
+            font-size: 16px;
+            cursor: pointer; /* Cursor changes to pointer on hover */
+            margin: 5px; /* Space between buttons */
+        }
+        button:hover {
+            background-color: #0056b3; /* Darker color on hover */
+        }
+        #loading {
+            display: none; /* Initially hidden, shown while the model is loading */
+            font-size: 18px;
+        }
+        #warningMessage {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%); /* Center the warning message horizontally */
+            background-color: red;
+            color: white;
+            padding: 10px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            display: none; /* Initially hidden, shown when a person is detected */
+        }
+    </style>
+</head>
+<body>
+    <!-- Title and description of the page -->
+    <h1>Real-Time Human Detection Software</h1>
+    <p>Automatically captures screenshots when a new person is detected using machine learning (ML) algorithms. The captured images will be instantly sent to the administration for review via email.</p>
+
+    <!-- Model loading message (hidden initially) -->
+    <div id="loading">Loading model...</div>
+
+    <!-- Warning message when a person is detected (hidden initially) -->
+    <div id="warningMessage">Warning: Person Detected!</div>
+
+    <!-- Container for webcam video and the overlay for drawing detection boxes -->
+    <div id="video-container">
+        <video id="video" autoplay></video> <!-- Webcam video stream -->
+        <canvas id="overlay"></canvas> <!-- Overlay for drawing bounding boxes -->
+    </div>
+
+    <!-- Control buttons for starting and stopping the webcam -->
+    <div id="controls">
+        <button id="startWebcam">Start Webcam</button> <!-- Start webcam button -->
+        <button id="stopWebcam">Stop Webcam</button> <!-- Stop webcam button -->
+    </div>
+
+    <!-- Upload form for sending the captured images -->
+    <form id="uploadForm" method="post" enctype="multipart/form-data" action="{% url 'upload_view' %}">
+        {% csrf_token %}
+        {{ form.as_p }}  <!-- Render form fields -->
+        <button type="submit">Upload</button> <!-- Button for submitting the form -->
+    </form>
+
+    <!-- Section for showing the latest uploaded image -->
+    <h2>Uploaded Media</h2>
+    <div id="mediaPreviews">
+        {% if latest_media_upload %}
+            {% if latest_media_upload.image %}
+                <div>
+                    <h3>Latest Image Preview</h3>
+                    <img src="{{ latest_media_upload.image.url }}" width="200" height="auto" /> <!-- Preview of the latest uploaded image -->
+                </div>
+            {% else %}
+                <p>No image captured yet.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- JavaScript for handling the webcam, person detection, and image upload -->
+    <script>
+        let stream;
+        let detectionInterval;
+        let model;
+        let lastPersonCount = 0;
+
+        // Load the COCO-SSD model when the page loads
+        async function loadModel() {
+            document.getElementById('loading').style.display = 'block'; // Show loading message
+            model = await cocoSsd.load(); // Load the COCO-SSD model
+            document.getElementById('loading').style.display = 'none'; // Hide loading message
+            console.log('Model loaded successfully');
+        }
+
+        // Function to start the webcam stream
+        async function startWebcam() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true }); // Access the webcam
+                const video = document.getElementById('video');
+                const overlay = document.getElementById('overlay');
+                video.srcObject = stream; // Set the webcam stream as the video source
+
+                // Once the video metadata is loaded, adjust the canvas size and start detecting persons
+                video.onloadedmetadata = () => {
+                    video.play(); // Play the video
+                    overlay.width = video.videoWidth; // Set the canvas width to match video
+                    overlay.height = video.videoHeight; // Set the canvas height to match video
+
+                    if (model) {
+                        detectPerson(); // Start person detection
+                    } else {
+                        console.error('Model is not loaded yet.');
+                    }
+                };
+            } catch (error) {
+                console.error('Error accessing webcam:', error);
+            }
+        }
+
+        // Function to detect persons using the COCO-SSD model
+        async function detectPerson() {
+            const video = document.getElementById('video');
+            const overlay = document.getElementById('overlay');
+            const overlayContext = overlay.getContext('2d');
+            const detectionConfidence = 0.3; // Minimum confidence threshold for detection
+
+            detectionInterval = setInterval(async () => {
+                overlayContext.clearRect(0, 0, overlay.width, overlay.height); // Clear previous detections
+
+                const predictions = await model.detect(video); // Get predictions from the model
+                const currentPersons = []; // Array to store detected persons
+
+                predictions.forEach(prediction => {
+                    if (prediction.class === 'person' && prediction.score > detectionConfidence) { // Check if a person is detected
+                        let [x, y, width, height] = prediction.bbox; // Get bounding box coordinates
+
+                        // Scale the bounding box to match the canvas size
+                        const videoWidth = video.videoWidth;
+                        const videoHeight = video.videoHeight;
+                        x = x * (overlay.width / videoWidth);
+                        y = y * (overlay.height / videoHeight);
+                        width = width * (overlay.width / videoWidth);
+                        height = height * (overlay.height / videoHeight);
+
+                        // Draw a red rectangle around the detected person
+                        overlayContext.strokeStyle = 'red';
+                        overlayContext.lineWidth = 4;
+                        overlayContext.strokeRect(x, y, width, height);
+                        overlayContext.fillStyle = 'red';
+                        overlayContext.font = '16px Arial';
+                        overlayContext.fillText('person', x, y > 20 ? y - 10 : y + 10); // Label the box as 'person'
+
+                        currentPersons.push({x, y, width, height}); // Add person to the array
+                    }
+                });
+
+                const personCount = currentPersons.length; // Count the number of detected persons
+
+                // If the person count changes, capture the image and display a warning
+                if (personCount !== lastPersonCount && personCount > 0) {
+                    captureImageAutomatically(); // Capture and upload the image
+                    showWarning(); // Show warning message
+                    lastPersonCount = personCount; // Update the person count
+                }
+
+                if (personCount === 0) {
+                    lastPersonCount = 0; // Reset the person count if no one is detected
+                }
+            }, 100); // Run the detection every 100ms
+        }
+
+        // Function to show the warning message
+        function showWarning() {
+            const warningMessage = document.getElementById('warningMessage');
+            warningMessage.style.display = 'block'; // Display the warning message
+            playBeepSound(); // Play a beep sound
+
+            // Hide the warning message after 3 seconds
+            setTimeout(() => {
+                warningMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        // Function to play a beep sound when a person is detected
+        function playBeepSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)(); // Create an audio context
+            const oscillator = audioContext.createOscillator(); // Create an oscillator for the beep sound
+            oscillator.type = 'square'; // Set the sound type
+            oscillator.frequency.setValueAtTime(120, audioContext.currentTime); // Frequency in hertz
+            oscillator.connect(audioContext.destination);
+            oscillator.start();
+
+            // Stop the beep after 1 second
+            setTimeout(() => {
+                oscillator.stop();
+            }, 1000);
+        }
+
+        // Function to capture an image from the video and upload it to the server
+        function captureImageAutomatically() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas'); // Create a canvas for the screenshot
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext('2d');
+        
+            context.drawImage(video, 0, 0, canvas.width, canvas.height); // Draw the video frame on the canvas
+            canvas.toBlob(blob => { // Convert the canvas to a blob (image file)
+                const file = new File([blob], 'image.jpg', { type: 'image/jpeg' }); // Create a file object
+        
+                const formData = new FormData(); // Create form data for upload
+                formData.append('image', file); // Add the image file to the form
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value); // Add the CSRF token
+        
+                fetch('/upload-and-send-email/', {  // Django URL for handling the upload and email sending
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        console.log('Image uploaded and email sent successfully'); // Success message
+                    } else {
+                        console.error('Failed to send email', data.errors); // Error message
+                    }
+                })
+                .catch(error => console.error('Error:', error)); // Handle errors
+            });
+        }
+
+        // Function to stop the webcam and clear the overlay
+        function stopWebcam() {
+            const video = document.getElementById('video');
+            const overlay = document.getElementById('overlay');
+            const overlayContext = overlay.getContext('2d');
+
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop()); // Stop all webcam tracks
+                video.srcObject = null; // Clear the video source
+            }
+
+            overlayContext.clearRect(0, 0, overlay.width, overlay.height); // Clear the overlay
+            clearInterval(detectionInterval); // Stop the detection interval
+        }
+
+        // Event listeners for starting and stopping the webcam
+        document.getElementById('startWebcam').addEventListener('click', startWebcam);
+        document.getElementById('stopWebcam').addEventListener('click', stopWebcam);
+
+        // Load the COCO-SSD model when the page loads
+        loadModel();
+    </script>
+</body>
+</html>
